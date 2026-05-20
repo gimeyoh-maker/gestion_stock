@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockMaster Luxury | Gestion & Or</title>
+    <!-- Tailwind CSS pour la structure fluide -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Lucide Icons pour les icônes ultra-nettes -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --bg-luxury-creme: #fcfaf2; /* Fond blanc-jaunâtre ivoire */
+            --bg-luxury-dark: #1e1b15;  /* Noir doré profond pour les éléments contrastés */
+            --gold-primary: #c5a880;     /* Or classique */
+            --gold-bright: #d4af37;      /* Or brillant pour les accents */
+            --gold-light: #f4edd9;       /* Fond doré très clair */
+            --text-dark: #2d2a22;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-luxury-creme);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .gold-border {
+            border: 1px solid rgba(197, 168, 128, 0.35);
+        }
+
+        .gold-card {
+            background: #ffffff;
+            border: 1px solid rgba(197, 168, 128, 0.3);
+            box-shadow: 0 10px 30px -5px rgba(45, 42, 34, 0.05);
+        }
+
+        .gold-gradient-btn {
+            background: linear-gradient(135deg, #1e1b15 0%, #3a3222 100%);
+            border: 1px solid var(--gold-primary);
+        }
+
+        .gold-gradient-btn:hover {
+            background: linear-gradient(135deg, #3a3222 0%, #1e1b15 100%);
+        }
+
+        .tab-gold-active {
+            background-color: #1e1b15;
+            color: #d4af37;
+            border-color: #d4af37;
+        }
+
+        /* Fluidité 4K */
+        @media (min-width: 1920px) {
+            .container-4k { max-w: 1700px; margin: 0 auto; }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 lg:p-10">
+
+    <div class="container-4k space-y-8">
+        
+        <!-- HEADER MAJESTUEUX -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-stone-300/60 pb-6">
+            <div>
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-[#1e1b15] flex items-center justify-center border border-[#d4af37]">
+                        <i data-lucide="crown" class="w-4 h-4 text-[#d4af37]"></i>
+                    </div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-stone-900">
+                        STOCKMASTER <span class="text-[#b39257] font-serif italic font-normal">LUXURY</span>
+                    </h1>
+                </div>
+                <p class="text-stone-500 text-xs mt-1 uppercase tracking-wider font-medium">Édition Or & Caisse Fluide Professionnelle</p>
+            </div>
+            <div class="bg-white border border-[#c5a880]/30 px-5 py-2 rounded-xl text-right shadow-sm">
+                <p class="text-[9px] text-[#b39257] uppercase tracking-widest font-extrabold">Arrêt sur Compte</p>
+                <p id="current-date" class="text-xs font-bold text-stone-800 font-mono"></p>
+            </div>
+        </header>
+        <!-- TABLEAU DES COMPTEURS FINANCIERS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- KPI Bénéfice du jour -->
+            <div class="gold-card p-6 rounded-2xl flex items-center justify-between border-l-4 border-l-[#d4af37]">
+                <div>
+                    <p class="text-[10px] text-stone-500 uppercase tracking-widest font-bold">Bénéfice Net (Jour)</p>
+                    <h3 id="kpi-daily-profit" class="text-2xl font-black text-stone-900 mt-1 font-mono">0,00 F CFA</h3>
+                </div>
+                <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-700">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- KPI Valeur du stock -->
+            <div class="gold-card p-6 rounded-2xl flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] text-stone-500 uppercase tracking-widest font-bold">Valeur Marchande Stock</p>
+                    <h3 id="kpi-stock-value" class="text-2xl font-bold text-stone-800 mt-1 font-mono">0,00 F CFA</h3>
+                </div>
+                <div class="p-3 bg-[#f4edd9] rounded-xl border border-[#c5a880]/40 text-[#b39257]">
+                    <i data-lucide="coins" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- KPI Total Articles -->
+            <div class="gold-card p-6 rounded-2xl flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] text-stone-500 uppercase tracking-widest font-bold">Volume d'Articles</p>
+                    <h3 id="kpi-total-items" class="text-2xl font-bold text-stone-800 mt-1 font-mono">0</h3>
+                </div>
+                <div class="p-3 bg-stone-100 rounded-xl border border-stone-200 text-stone-700">
+                    <i data-lucide="package" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- KPI Alerte Rupture -->
+            <div class="gold-card p-6 rounded-2xl flex items-center justify-between transition-all" id="kpi-alerts-card">
+                <div>
+                    <p class="text-[10px] text-stone-500 uppercase tracking-widest font-bold">Alertes Critique</p>
+                    <h3 id="kpi-alerts" class="text-2xl font-bold text-stone-800 mt-1 font-mono">0</h3>
+                </div>
+                <div id="kpi-alerts-icon-box" class="p-3 bg-stone-100 rounded-xl border border-stone-200 text-stone-700">
+                    <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- SÉLECTEUR DE COMPARTIMENTS (ONGLETS FLUIDES) -->
+        <div class="flex flex-wrap gap-2 p-1.5 bg-stone-200/50 rounded-xl border border-stone-300/40 max-w-4xl">
+            <button onclick="switchTab('tab-sales')" id="btn-tab-sales" class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer transition-all border border-transparent tab-gold-active">
+                <i data-lucide="wallet" class="w-4 h-4"></i> Caisse de Vente
+            </button>
+            <button onclick="switchTab('tab-inventory')" id="btn-tab-inventory" class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer text-stone-600 hover:text-stone-900 hover:bg-white/60 transition-all border border-transparent">
+                <i data-lucide="plus-square" class="w-4 h-4"></i> Nouvel Article
+            </button>
+            <button onclick="switchTab('tab-stock-list')" id="btn-tab-stock-list" class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer text-stone-600 hover:text-stone-900 hover:bg-white/60 transition-all border border-transparent">
+                <i data-lucide="layers" class="w-4 h-4"></i> Registre Stock
+            </button>
+            <button onclick="switchTab('tab-history')" id="btn-tab-history" class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer text-stone-600 hover:text-stone-900 hover:bg-white/60 transition-all border border-transparent">
+                <i data-lucide="file-text" class="w-4 h-4"></i> Livre du Jour
+            </button>
+        </div>
+
+        <!-- CONTENEUR DES SECTIONS -->
+        <div class="w-full">
+            <!-- COMPARTIMENT : CAISSE & VENTES (PAR DÉFAUT) -->
+            <div id="tab-sales" class="tab-content space-y-6">
+                <div class="gold-card p-6 rounded-2xl shadow-sm space-y-4">
+                    <div class="flex items-center gap-2 border-b border-stone-200 pb-3">
+                        <i data-lucide="shopping-bag" class="text-[#b39257]"></i>
+                        <h2 class="text-base font-bold text-stone-800 uppercase tracking-wide">Terminal de Vente Directe</h2>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-stone-100/80 text-stone-600 uppercase text-[9px] tracking-widest border-b border-stone-200">
+                                    <th class="py-3 px-4">Désignation Produit</th>
+                                    <th class="py-3 px-4 text-right">Prix Public</th>
+                                    <th class="py-3 px-4 text-center">Gain Net /U</th>
+                                    <th class="py-3 px-4 text-center">Stock Actuel</th>
+                                    <th class="py-3 px-4 text-center">Action de Caisse</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-table-body" class="divide-y divide-stone-200/50 text-sm">
+                                <!-- Injecté à haute vitesse par JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPARTIMENT : AJOUT DE PRODUIT -->
+            <div id="tab-inventory" class="tab-content space-y-6 hidden">
+                <div class="gold-card p-8 rounded-2xl max-w-2xl mx-auto space-y-6">
+                    <div class="flex items-center gap-2 border-b border-stone-200 pb-3">
+                        <i data-lucide="plus-circle" class="text-[#b39257]"></i>
+                        <h2 class="text-base font-bold text-stone-800 uppercase tracking-wide">Entrée Nouveau Produit</h2>
+                    </div>
+                    
+                    <form id="product-form" class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">Nom ou Désignation de l'Article</label>
+                            <input type="text" id="prod-name" required class="w-full bg-stone-50 border border-stone-300/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#c5a880] focus:bg-white transition-all" placeholder="Ex: Ordinateur portable Pro">
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">Prix d'Achat Unitaire (F CFA)</label>
+                                <input type="number" id="prod-cost" min="0" step="any" required class="w-full bg-stone-50 border border-stone-300/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#c5a880] focus:bg-white transition-all font-mono" placeholder="0">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">Prix de Vente Unitaire (F CFA)</label>
+                                <input type="number" id="prod-price" min="0" step="any" required class="w-full bg-stone-50 border border-stone-300/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#c5a880] focus:bg-white transition-all font-mono" placeholder="0">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">Quantité Initiale</label>
+                                <input type="number" id="prod-qty" min="0" required class="w-full bg-stone-50 border border-stone-300/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#c5a880] focus:bg-white transition-all font-mono" placeholder="0">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">Alerte Stock Bas (Seuil)</label>
+                                <input type="number" id="prod-alert" min="0" value="5" class="w-full bg-stone-50 border border-stone-300/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#c5a880] focus:bg-white transition-all font-mono">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full gold-gradient-btn text-[#d4af37] font-bold py-3.5 px-4 rounded-xl shadow-md transition-all cursor-pointer text-xs uppercase tracking-widest mt-2">
+                            Enregistrer et Initialiser l'Article
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <!-- COMPARTIMENT : REGISTRE GLOBAL DES STOCKS -->
+            <div id="tab-stock-list" class="tab-content space-y-6 hidden">
+                <div class="gold-card rounded-2xl shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-stone-200 flex justify-between items-center bg-stone-50">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="layers" class="text-[#b39257]"></i>
+                            <h2 class="text-base font-bold text-stone-800 uppercase tracking-wide">État de l'Actif Immobilisé (Stocks)</h2>
+                        </div>
+                        <span class="text-xs bg-[#1e1b15] text-[#d4af37] border border-[#c5a880]/60 px-4 py-1 rounded-full font-mono font-bold" id="stock-count">0 Articles</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-stone-100 text-stone-600 uppercase text-[9px] tracking-widest border-b border-stone-200">
+                                    <th class="py-3 px-6">Référence / Article</th>
+                                    <th class="py-3 px-4 text-right">P.Achat Moyen</th>
+                                    <th class="py-3 px-4 text-right">P.Vente Fixé</th>
+                                    <th class="py-3 px-4 text-center">Valeur d'Inventaire</th>
+                                    <th class="py-3 px-4 text-center">État Stock</th>
+                                    <th class="py-3 px-6 text-center">Supprimer</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-table-body" class="divide-y divide-stone-200/50 text-sm">
+                                <!-- Données générées via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPARTIMENT : LIVRE DU JOUR (HISTORIQUE DE CAISSE) -->
+            <div id="tab-history" class="tab-content space-y-6 hidden">
+                <div class="gold-card rounded-2xl p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-stone-200 pb-4">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="file-text" class="text-[#b39257]"></i>
+                            <h2 class="text-base font-bold text-stone-800 uppercase tracking-wide">Historique des Ventes du Jour</h2>
+                        </div>
+                        <button onclick="resetDailySales()" class="text-xs bg-stone-900 text-[#d4af37] border border-[#d4af37]/40 hover:bg-stone-800 px-5 py-2 rounded-xl font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Clôturer l'Exercice du Jour
+                        </button>
+                    </div>
+                    
+                    <div class="divide-y divide-stone-100 space-y-3 max-h-[500px] overflow-y-auto pr-2" id="sales-log">
+                        <!-- Logs injectés ici -->
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- Fin globale des sections -->
+    </div> <!-- Fin globale du container -->
+    <script>
+        // Extraction de la base locale sécurisée
+        let inventory = JSON.parse(localStorage.getItem('luxury_stock_db')) || [];
+        let dailySales = JSON.parse(localStorage.getItem('luxury_sales_db')) || [];
+
+        const productForm = document.getElementById('product-form');
+        const salesTableBody = document.getElementById('sales-table-body');
+        const inventoryTableBody = document.getElementById('inventory-table-body');
+        const salesLog = document.getElementById('sales-log');
+
+        // Initialisation de l'horodatage de la session
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('fr-FR', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        // Formatage Monétaire Strict en F CFA
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XOF', minimumFractionDigits: 0 }).format(val).replace('XOF', 'F CFA');
+        }
+
+        // Sauvegarde Instantanée
+        function persistData() {
+            localStorage.setItem('luxury_stock_db', JSON.stringify(inventory));
+            localStorage.setItem('luxury_sales_db', JSON.stringify(dailySales));
+            updateUI();
+        }
+
+        // Contrôleur de Changement d'Onglet (Zéro Latence)
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('[onclick^="switchTab"]').forEach(b => {
+                b.className = "flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer text-stone-600 hover:text-stone-900 hover:bg-white/60 transition-all border border-transparent";
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(`btn-${tabId}`).className = "flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer transition-all border tab-gold-active";
+        }
+
+        // Ajout Nouveau Produit
+        productForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('prod-name').value.trim();
+            const cost = parseFloat(document.getElementById('prod-cost').value);
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const qty = parseInt(document.getElementById('prod-qty').value);
+            const alertThreshold = parseInt(document.getElementById('prod-alert').value);
+
+            if(price < cost) alert("⚠️ Alerte rentabilité : Le prix de vente configuré génère une perte.");
+
+            inventory.push({
+                id: 'LX-' + Math.floor(100000 + Math.random() * 900000),
+                name, cost, price, qty, alertThreshold
+            });
+
+            productForm.reset();
+            persistData();
+            switchTab('tab-stock-list');
+        });
+
+        // Exécution de l'action de vente
+        function sellProduct(id) {
+            const input = document.getElementById(`sell-qty-${id}`);
+            const sellQty = parseInt(input.value);
+            const prod = inventory.find(p => p.id === id);
+
+            if(!prod || sellQty <= 0 || isNaN(sellQty)) return;
+            if(prod.qty < sellQty) return alert("❌ Opération refusée : Quantité en stock insuffisante.");
+
+            const profit = (prod.price - prod.cost) * sellQty;
+            const revenue = prod.price * sellQty;
+
+            prod.qty -= sellQty;
+
+            dailySales.unshift({
+                id: 'TX-' + Math.floor(10000 + Math.random() * 90000),
+                productName: prod.name,
+                quantity: sellQty,
+                profit,
+                revenue,
+                time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+            });
+
+            input.value = 1;
+            persistData();
+        }
+
+        // Retirer une référence du catalogue
+        function deleteProduct(id) {
+            if(confirm("Confirmer la suppression complète de cet article ?")) {
+                inventory = inventory.filter(p => p.id !== id);
+                persistData();
+            }
+        }
+
+        // Clôture comptable journalière
+        function resetDailySales() {
+            if(confirm("🚨 Validation Clôture : Remettre le bénéfice du jour à 0 pour la nouvelle journée ? (Vos stocks restent intacts)")) {
+                dailySales = [];
+                persistData();
+            }
+        }
+
+        // Moteur de mise à jour de l'Interface Utilisateur (UI)
+        function updateUI() {
+            let stockValue = 0, itemsCount = 0, alertCount = 0, netProfit = 0;
+
+            inventory.forEach(p => {
+                stockValue += (p.price * p.qty);
+                itemsCount += p.qty;
+                if(p.qty <= p.alertThreshold) alertCount++;
+            });
+
+            dailySales.forEach(s => netProfit += s.profit);
+
+            // Remplissage des KPIs
+            document.getElementById('kpi-daily-profit').textContent = formatCurrency(netProfit);
+            document.getElementById('kpi-stock-value').textContent = formatCurrency(stockValue);
+            document.getElementById('kpi-total-items').textContent = itemsCount;
+            document.getElementById('kpi-alerts').textContent = alertCount;
+            document.getElementById('stock-count').textContent = `${inventory.length} Référence(s)`;
+
+            // Alerte Critique Visuelle
+            const alertCard = document.getElementById('kpi-alerts-card');
+            const alertIcon = document.getElementById('kpi-alerts-icon-box');
+            if(alertCount > 0) {
+                alertCard.className = "gold-card p-6 rounded-2xl flex items-center justify-between border-l-4 border-l-rose-500 bg-rose-50/50 shadow-inner";
+                alertIcon.className = "p-3 bg-rose-600 rounded-xl text-white font-bold animate-pulse";
+            } else {
+                alertCard.className = "gold-card p-6 rounded-2xl flex items-center justify-between";
+                alertIcon.className = "p-3 bg-stone-100 rounded-xl border border-stone-200 text-stone-700";
+            }
+
+            // RENDU : INTERFACE DE CAISSE (TAB 1)
+            salesTableBody.innerHTML = '';
+            if(inventory.length === 0) {
+                salesTableBody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-stone-400 font-medium">Aucun produit disponible. Enregistrez un article pour commencer à vendre.</td></tr>`;
+            } else {
+                inventory.forEach(p => {
+                    const margin = p.price - p.cost;
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-stone-100/50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="py-4 px-4 font-semibold text-stone-900">${p.name}</td>
+                        <td class="py-4 px-4 text-right font-mono font-bold">${formatCurrency(p.price)}</td>
+                        <td class="py-4 px-4 text-center">
+                            <span class="px-2 py-1 text-xs font-mono font-extrabold rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/50">+${formatCurrency(margin)}</span>
+                        </td>
+                        <td class="py-4 px-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${p.qty <= p.alertThreshold ? 'bg-rose-100 text-rose-800' : 'bg-stone-100 text-stone-700'}">${p.qty} unités</span>
+                        </td>
+                        <td class="py-4 px-4">
+                            <div class="flex items-center justify-center gap-2">
+                                <input type="number" id="sell-qty-${p.id}" value="1" min="1" max="${p.qty}" class="w-14 bg-white border border-stone-300 rounded-lg p-1.5 text-center font-mono text-xs focus:outline-none focus:border-[#c5a880]">
+                                <button onclick="sellProduct('${p.id}')" ${p.qty === 0 ? 'disabled' : ''} class="bg-[#1e1b15] hover:bg-[#3a3222] disabled:bg-stone-200 disabled:text-stone-400 text-[#d4af37] text-xs font-bold py-2 px-4 rounded-lg transition-all cursor-pointer flex items-center gap-1 shadow-sm uppercase tracking-wider">
+                                    Encaisser
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    salesTableBody.appendChild(tr);
+                });
+            }
+
+            // RENDU : REGISTRE DES STOCKS (TAB 3)
+            inventoryTableBody.innerHTML = '';
+            if(inventory.length === 0) {
+                inventoryTableBody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-stone-400">Aucun produit répertorié.</td></tr>`;
+            } else {
+                inventory.forEach(p => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-stone-100/50 transition-colors group";
+                    tr.innerHTML = `
+                        <td class="py-4 px-6 font-semibold text-stone-900">
+                            <div>${p.name}</div>
+                            <span class="text-[10px] font-mono text-stone-400 block mt-0.5">REF : ${p.id}</span>
+                        </td>
+                        <td class="py-4 px-4 text-right font-mono text-stone-500">${formatCurrency(p.cost)}</td>
+                        <td class="py-4 px-4 text-right font-mono text-stone-900 font-semibold">${formatCurrency(p.price)}</td>
+                        <td class="py-4 px-4 text-center font-mono font-bold text-stone-900">${formatCurrency(p.price * p.qty)}</td>
+                        <td class="py-4 px-4 text-center">
+                            <span class="px-3 py-1 rounded-full text-xs font-black ${p.qty <= p.alertThreshold ? 'bg-rose-100 text-rose-700 animate-pulse' : 'bg-[#1e1b15] text-[#d4af37]'}">
+                                ${p.qty} en stock
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 text-center">
+                            <button onclick="deleteProduct('${p.id}')" class="text-stone-400 hover:text-rose-600 p-1 rounded transition-all cursor-pointer opacity-0 group-hover:opacity-100">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    `;
+                    inventoryTableBody.appendChild(tr);
+                });
+            }
+
+            // RENDU : HISTORIQUE DE VENTE (TAB 4)
+            salesLog.innerHTML = '';
+            if(dailySales.length === 0) {
+                salesLog.innerHTML = `<p class="text-stone-400 text-xs text-center py-6 font-medium">Aucun mouvement de trésorerie aujourd'hui.</p>`;
+            } else {
+                dailySales.forEach(s => {
+                    const div = document.createElement('div');
+                    div.className = "flex items-center justify-between p-3.5 bg-stone-50 rounded-xl border border-stone-200 text-xs text-stone-700 hover:border-[#c5a880]/60 transition-all";
+                    div.innerHTML = `
+                        <div>
+                            <div class="font-bold text-stone-900 text-sm">${s.productName} <span class="text-stone-400 font-normal text-xs">(Quantité: ${s.quantity})</span></div>
+                            <div class="text-[10px] text-stone-400 font-mono mt-1 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3 text-[#b39257]"></i> Transaction à ${s.time} | Code: ${s.id}</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-emerald-700 font-black font-mono text-sm">+${formatCurrency(s.profit)} GAIN</span>
+                            <span class="text-[10px] text-stone-400 block">C.A : ${formatCurrency(s.revenue)}</span>
+                        </div>
+                    `;
+                    salesLog.appendChild(div);
+                });
+            }
+
+            lucide.createIcons();
+        }
+
+        // Lancement d'usine
+        document.addEventListener('DOMContentLoaded', () => updateUI());
+    </script>
+</body>
+</html>
